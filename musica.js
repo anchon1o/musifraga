@@ -34,7 +34,7 @@ const FINA=['ssss','ess','sse','es','tri'];
 // RESPIRACIÓN: pulsos onde remata cada ciclo (4 en 4 pulsos; 3 e 6 en 6; 4 e 8 en 8). Alí prefírese unha soa figura
 const cadPulsos=(beats,m,comp)=>{const o=[];for(let b=comp?beats:m;b<=beats;b+=m)o.push(b-1);return o};
 const respira=r=>{const n=ons(r);return cadPulsos(r.beats,r.m,r.comp).reduce((p,b)=>{const k=n.filter(t=>t>=b-.001&&t<b+.999).length;return p*(k<2?1:k===2?.2:.03)},1)};
-function genR(st,o={}){const comp=!!st.k,beats=o.beats||st.b,m=comp?2:beats===6?3:4,mix=!st.n&&st.c.length>3;
+function genR(st,o={}){const comp=!!st.k,beats=o.beats||st.b,m=st.m||(comp?2:beats===6?3:4),mix=!st.n&&st.c.length>3;
  for(let g=0;;g++){const cells=[];let b=0;while(b<beats){const left=m-b%m,c=CID[pick(st.c)];if(c.n>left)continue;cells.push(c);b+=c.n}
   if(st.n){const nc=CID[st.n],ps=[];let q=0;cells.forEach((c,i)=>{if(c.n===1&&(nc.n===1||(cells[i+1]&&cells[i+1].n===1&&(q%m)+2<=m)))if(i>0||(st.n!=='r'&&st.n!=='re'))ps.push([i,q]);q+=c.n});if(!ps.length)continue;const cd=cadPulsos(beats,m,comp),bo=st.n==='r'?ps:ps.filter(([,q])=>!cd.some(b=>b>=q&&b<q+nc.n)||nc.n>1);if(!bo.length)continue;const i=pick(bo)[0];cells.splice(i,nc.n,nc);if(beats>=8&&R0()<.5&&nc.n===1){const k=pick(bo)[0];if(cells[k]&&cells[k].n===1)cells[k]=nc}}
   const r={cells,beats,m,comp,nw:st.n},fin=cells.filter(c=>FINA.includes(c.id)).length;if(!cells[0].ev.length||cells[0].id==='re')continue;if(g<400&&(ons(r).length<3||new Set(cells.map(c=>c.id)).size<2||fin>(mix?beats/2:beats/4)||cells.filter(c=>c.id==='r').length>beats/4))continue;if(g<400&&R0()>respira(r))continue;return r}}
@@ -46,10 +46,12 @@ function dig(g,s,x,y,k,c){g.fillStyle=c||INK;for(const ch of String(s)){const d=
 const bm=(g,rows,x,y,c)=>{g.fillStyle=c||INK;rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')g.fillRect(x+i,y+j,1,1)})};
 const H1=['.####','#####','#####','####.'],H2=['.####','##..#','#..##','####.'],RQ=['#...','.#..','.##.','###.','##..','.#..','..#.','.##.','#...','.#..'],RE=['##..#','####.','...#.','..#..','..#..','.#...'];
 // debuxa un ritmo; devolve pos(t) → [x, liña de base] para aliñar as pulsacións do xogador
-function geoR(r,x,y,w,rh){const per=r.beats<=4?r.beats:r.beats/2,bw=(w-9)/per;return t=>{let k=Math.floor(t/per+1e-6);if(k<0)k=0;if(k*per>=r.beats)k=r.beats/per-1;return[x+(t-k*per)*bw+3,y+k*rh]}}
-function drawR(g,r,x,y,w,rh,o={}){const sig=o.sig!==false?13:0,pos=geoR(r,x+sig,y,w-sig,rh),per=r.beats<=4?r.beats:r.beats/2,base=17;
+// pulsos por liña (as lecturas longas din o seu)
+const perR=r=>r.per||(r.beats<=4?r.beats:r.beats/2);
+function geoR(r,x,y,w,rh){const per=perR(r),gp=r.per?7:0,bw=(w-9-gp*(per/r.m-1))/per;return t=>{let k=Math.floor(t/per+1e-6);if(k<0)k=0;if(k*per>=r.beats)k=Math.ceil(r.beats/per)-1;return[x+(t-k*per)*bw+3+gp*Math.floor((t-k*per)/r.m+1e-6),y+k*rh]}}
+function drawR(g,r,x,y,w,rh,o={}){const sig=o.sig!==false?13:0,pos=geoR(r,x+sig,y,w-sig,rh),per=perR(r),base=17;
  if(sig){dig(g,r.comp?6:r.m,x+1,y+4,2);dig(g,r.comp?8:4,x+1,y+15,2)}
- for(let b=r.m;b<=r.beats;b+=r.m){const end=b%per===0||b===r.beats,k=Math.ceil(b/per)-1,X=end?x+w-1:Math.round(pos(b)[0]-4);g.fillStyle=INK;g.fillRect(X,y+k*rh+6,1,16);if(b===r.beats&&!o.open)g.fillRect(X-3,y+k*rh+6,1,16)}
+ for(let b=r.m;b<=r.beats;b+=r.m){const end=b%per===0||b===r.beats,k=Math.ceil(b/per)-1,X=end?x+w-1:Math.round(pos(b)[0]-(r.per?5:4));g.fillStyle=INK;g.fillRect(X,y+k*rh+6,1,16);if(b===r.beats&&!o.open)g.fillRect(X-3,y+k*rh+6,1,16)}
  let t=0;const u=r.comp?1.5:1;
  r.cells.forEach(c=>{const N=c.ev.map(e=>{const[X,Y]=pos(t+e[0]),d=e[1]*u*(c.tri?1.5:1);return{x:Math.round(X),y:Math.round(Y)+base,d,b:Math.floor(t+e[0]+1e-6)}});
   (c.s||[]).forEach(e=>{const[X,Y]=pos(t+e[0]);bm(g,e[1]===1?RQ:RE,Math.round(X),Math.round(Y)+(e[1]===1?9:11))});

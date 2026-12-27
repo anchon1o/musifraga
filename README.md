@@ -17,4 +17,5 @@ Roguelite musical en pixel art, by ancho. A fraga quedou muda e hai que devolver
 | `xogo.js` | mapa, encontros e exercicios |
 | `caderno.js` | caderno e composicións |
 | `curuxa.js`, `ra.js`, `familia.js` | personaxes |
-| `historia.js` | capítulos, escenas e concerto final (carga de último) |
+| `historia.js` | capítulos, escenas e concerto final |
+| `lectura.js` | lecturas rítmicas longas do cempés (carga de último) |

@@ -105,4 +105,4 @@ async function concerto(){const Q=partes(),n=Q.length;if(!n)return;busy=true;let
 // ----- pestana Historia no caderno -----
 function historiaT(box,inf){box.className='caps';inf.textContent=t('verh');const pon=(c,id,ok)=>{const b=btn(ok?`<small>${id==='p'?t('prol'):nomeC(c)}</small>${id==='p'?t('k1'):t('k'+c)}`:`<small>${nomeC(c)}</small>?`,()=>{if(!ok||mode!=='hub')return;$('#book').className='';id==='fin'?concerto():escena(id,false)});b.disabled=!ok;if(c===capA())b.classList.add('sel');box.append(b)};
  [1,2,3,4,5,6].forEach(c=>pon(c,c===1?'p':c===6?(S.cap>=5?'fin':'c5'):'c'+(c-1),c<=capA()));const m=el('<div class="meta"></div>');m.textContent=metaC(capA());box.append(m)}
-tools();hub();requestAnimationFrame(loop);
+
